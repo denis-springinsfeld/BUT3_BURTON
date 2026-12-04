@@ -1,7 +1,8 @@
 # Aframe
 
-**A-Frame** est une couche déclarative (du HTML) bâtie au-dessus de **three.js** (un moteur 3D pour le navigateur), lui-même appuyé sur **WebGL** (le dessin par la carte graphique) et **WebXR** (le dialogue avec le casque).
+**A-Frame** est une couche déclarative basée sur le HTML, construite au-dessus de **three.js**, un moteur 3D pour navigateur. **three.js** s’appuie sur **WebGL** pour afficher les images grâce à la carte graphique et sur **WebXR** pour communiquer avec le casque.
 
+```
 Votre HTML (&lt;a-scene&gt;, &lt;a-entity&gt;, attributs)
 │
 A-Frame gère les entités, les composants, les événements, le mode VR
@@ -9,6 +10,7 @@ A-Frame gère les entités, les composants, les événements, le mode VR
 three.js objets 3D, matériaux, lumières, caméra
 │
 WebGL / WebXR rendu sur écran ou dans le casque, suivi de la tête
+```
 
 # 1. Le projet Vite + A-Frame
 
@@ -167,9 +169,9 @@ Poussez (git push). Dans l’onglet Actions, le workflow tourne une minute envir
 
 ---
 
-# 2. A-Frame - Base
+# 2. A-Frame - Éléments de base
 
-**A-Frame** est un framework **WebXR** open-source sur-couche de **Three.js**. Il permet de créer des mondes 3D/VR directement en HTML grâce à une architecture **ECS** (Entity-Component-System).
+**A-Frame** permet de créer des mondes 3D/VR directement en HTML grâce à une architecture **ECS (Entity-Component-System)**.
 
 ## 2.1 Architecture ECS et primitives
 
@@ -285,7 +287,51 @@ Remplacez le contenu de `<body>` dans `index.html` par :
 > - 2 entités `<a-light>` : une lumière ambiante et une lumière directionnelle ;
 > - 1 entité `<a-camera>`, placée à 1,6 mètre du sol (hauteur des yeux).
 
-## 2.5 L’atmosphère Burton : le fond et le brouillard
+## 2.5 Transformations géométriques
+
+Les **composants** `position`, `rotation` et `scale` permettent respectivement de modifier la position, l'**orientation** et la **taille d'une primitive**.
+
+### Position
+
+Les 3 valeurs du composant position correspondent aux déplacements selon les axes X, Y et Z.
+
+```html
+<a-box position="2 1 -5"></a-box>
+```
+
+### Rotation
+
+Les 3 valeurs du composant rotation représentent les angles de rotation (exprimés en degrés) autour des axes X, Y et Z.
+
+```html
+<a-box rotation="0 45 0"></a-box>
+```
+
+### Scale
+
+Les 3 valeurs du composant scale correspondent aux facteurs d'échelle selon les axes X, Y et Z. La valeur par défaut est `1 1 1` (taille normale). Une valeur de `2 2 2` double la taille dans toutes les directions.
+
+```html
+<a-box scale="2 1 0.5"></a-box>
+<!-- Box 2x plus large, hauteur normale, moitié moins profonde -->
+```
+
+## 2.6 Hiérarchie d'objets
+
+En modélisation 3D, il peut être commode de placer un objet relativement à un autre. Lorsque l'élément parent dans la hiérarchie est deplacé, tous les éléments enfants sont automatiquement affectés par cette transformation géométrique.
+
+```html
+<a-sphere position="0 2 -5">
+  <a-box position="-1 2 0"></a-box>
+  <a-box position="1 2 0"></a-box>
+</a-sphere>
+```
+
+La position relative de la première primitive `<a-box>` par rapport à la primitive `<a-sphere>` est de "-1 2 0" mais sa position absolue est égale à "-1 4 -5"
+
+---
+
+# 3. L'entité `<a-scene>` - L’atmosphère Burton : le fond et le brouillard
 
 **Objectif.** Donner à la scène son ambiance en réglant le **fond** et le **brouillard** à partir des couleurs définies.
 
@@ -328,4 +374,524 @@ fog="type: exponential; color: #16181d; density: 0.1"
 Ajouter une couleur de fond et un brouillard à votre scène, testez les deux types et comparez les effets. N'oubliez pas de régler les couleur du brouillard et de la scène pour qu’elle corresponde à l’ambiance recherchée.
 Ajoutez plusieurs cubes sur le sol pour mieux visualiser l’effet du brouillard sur la profondeur de la scène.
 
-# 3. Les entités lumière
+---
+
+# 4. Les entités lumière et matériaux
+
+L'ajout de **lumières** permet d'améliorer le réalisme d'une scène 3D. A-Frame propose plusieurs types de lumières, que l'on déclare soit avec la primitive `<a-light>`, soit avec le composant `light` sur une `<a-entity>` (les deux formes sont équivalentes, comme au chapitre 2.1).
+
+> [!WARNING]
+> Tant que vous n'ajoutez aucune lumière, A-Frame en crée deux par défaut (une ambiante `#BBB` et une directionnelle). **Dès que vous ajoutez votre première lumière, ces deux lumières disparaissent** : la scène peut donc paraître soudain plus sombre.
+
+## 4.1. Types de lumières
+
+| Type          | Image mentale                                          | Réglages clés                                                   |
+| ------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
+| `ambient`     | le « jour » qui éclaire tout, sans direction ni ombre  | `color`, `intensity`                                            |
+| `directional` | le soleil : rayons parallèles venant d'une direction   | `color`, `intensity`, `castShadow`                              |
+| `point`       | une ampoule nue qui rayonne dans toutes les directions | `intensity`, `distance`, `decay`                                |
+| `spot`        | un projecteur à cône                                   | `intensity`, `distance`, `decay`, `angle`, `penumbra`, `target` |
+
+> **Intensité.** Dans A-Frame 1.8, l'`intensity` par défaut vaut **3.14** pour tous les types. Les valeurs des exemples ci-dessous sont des points de départ : réglez-les à l'œil dans l'Inspecteur.
+
+### Lumière ambiante
+
+```html
+<a-light type="ambient" color="white" intensity="1"></a-light>
+```
+
+```html
+<!-- Autre manière de définir une lumière ambiante -->
+<a-entity light="type: ambient; color: white; intensity: 1"></a-entity>
+```
+
+La **lumière ambiante** éclaire uniformément tous les objets de la scène, sans direction ni ombre. Elle est utile pour éviter que certaines zones soient complètement noires. Sa `position` n'a aucun effet.
+
+### Lumière directionnelle
+
+```html
+<a-light
+  type="directional"
+  color="white"
+  intensity="1"
+  position="1 2 1"
+></a-light>
+```
+
+La **lumière directionnelle** simule une source très lointaine (le soleil) : tous les rayons sont parallèles. Seule la **direction** compte : les rayons vont de `position` vers l'origine (`0 0 0`), donc `1 2 1` ou `10 20 10` donnent le même éclairage.
+
+### Lumière ponctuelle
+
+```html
+<a-light
+  type="point"
+  color="white"
+  intensity="3"
+  distance="8"
+  decay="2"
+  position="0 2 0"
+></a-light>
+```
+
+La **lumière ponctuelle** émet des rayons dans toutes les directions à partir d'un point donné. L'attribut `position` permet de définir la position de la lumière dans la scène.
+
+Deux réglages contrôlent son atténuation :
+
+- `distance` : distance à partir de laquelle la lumière devient nulle (`0` = portée infinie, valeur par défaut) ;
+- `decay` : vitesse à laquelle la lumière s'affaiblit avec la distance (1 par défaut ; `2` correspond à une atténuation réaliste, mais la lumière paraît alors plus faible : augmentez `intensity`).
+
+### Lumière projecteur
+
+```html
+<a-light
+  type="spot"
+  color="white"
+  intensity="3"
+  angle="30"
+  penumbra="0.2"
+  position="0 2 0"
+  rotation="-90 0 0"
+></a-light>
+```
+
+La **lumière projecteur** s'apparente à une lumière ponctuelle mais n'émet qu'un cône de lumière dans une direction donnée. `position` place la lampe, `angle` règle l'ouverture du cône (en degrés) et `penumbra` (0 à 1) adoucit le bord du cône.
+
+**Direction.** Sans `target`, le spot éclaire selon son axe **-Z**. Avec `rotation="-90 0 0"` (règle de la main droite autour de x), cet axe pointe vers le bas : le spot éclaire le sol. Vous pouvez aussi viser un objet avec `target="#mon-objet"`.
+
+## 4.2. Ombres portées
+
+Pour ajouter encore plus de réalisme, une lumière peut générer des ombres portées. Trois conditions sont nécessaires :
+
+1. la lumière active les ombres avec `castShadow: true` ;
+2. un objet **produit** une ombre avec `shadow="cast: true"` ;
+3. un objet **reçoit** l'ombre (sol, mur) avec `shadow="receive: true"`.
+
+```html
+<a-light
+  type="directional"
+  intensity="1"
+  position="1 3 1"
+  light="castShadow: true"
+></a-light>
+
+<a-plane
+  rotation="-90 0 0"
+  width="10"
+  height="10"
+  color="#62003A"
+  shadow="receive: true"
+></a-plane>
+
+<a-box
+  position="0 0.5 -2"
+  rotation="0 45 0"
+  color="#4CC3D9"
+  shadow="cast: true"
+></a-box>
+```
+
+> [!NOTE]
+> **Budget casque.** Les ombres sont utiles sur ordinateur, mais à éviter sur un casque autonome. Restez alors à 4 lumières environ (1 ambient, 2 points, 1 spot) : chaque lumière dynamique et chaque ombre coûtent cher.
+
+## 4.3. Matériaux
+
+Donner de la matière aux surfaces (sol mouillé, murs mats, néon) et les éclairer avec des lumières qui s'atténuent avec la distance.
+
+### `standard` et `flat`
+
+Le composant `material` choisit un **shader** (le petit programme qui calcule la couleur d’un pixel).
+
+| Shader                  | Réaction à la lumière                       | Réglages                                                  | Usage                                      |
+| ----------------------- | ------------------------------------------- | --------------------------------------------------------- | ------------------------------------------ |
+| `standard` (par défaut) | **oui** : modèle physique (PBR)             | `color`, `roughness`, `metalness`, `emissive`, `opacity`… | sol, murs, objets                          |
+| `flat`                  | **non** : la couleur s’affiche telle quelle | `color`, `opacity`                                        | néon, écran, ce qui « brille de lui-même » |
+
+> Une primitive avec seulement `color="#…"` utilise `standard`.
+
+### Rugosité et métal
+
+**`roughness`** : de 0 (surface parfaitement lisse, reflets nets) à 1 (surface mate, reflets étalés).
+
+| Valeur    | Impression                 |
+| --------- | -------------------------- |
+| 0.0       | miroir                     |
+| 0.2       | verni, mouillé             |
+| 0.5       | satiné, plastique brillant |
+| 0.9 à 1.0 | pierre, plâtre, béton      |
+
+**`metalness`** : de 0 (matériau non métallique) à 1 (métal pur). Un métal n’a pas de couleur propre « diffuse » : il ne montre que des reflets.
+
+### Le sol humide
+
+```html
+<a-plane
+  rotation="-90 0 0"
+  position="0 0 -3"
+  width="4"
+  height="14"
+  material="shader: standard; color: #1b1d22; roughness: 0.2; metalness: 0.6"
+></a-plane>
+```
+
+Effet : une surface sombre dont les lumières font briller des taches allongées. Plus le sol est lisse, plus ces taches sont petites et intenses.
+
+> Si le sol paraît trop sombre, diminuez `metalness` (essayez 0.2 à 0.4) ou approchez une lumière ponctuelle.
+
+> **Limite à connaître.** Sans carte d’environnement, un métal ne reflète **que les lumières** de la scène, pas les murs. Vous obtenez donc des reflets de lampes, ce qui suffit pour un sol mouillé. Un vrai miroir d’environnement relève d’un autre TD.
+
+### Le tube néon
+
+```html
+<a-cylinder
+  position="0 3.05 -2"
+  rotation="0 0 90"
+  radius="0.035"
+  height="2.6"
+  material="shader: flat; color: #dff1ff"
+></a-cylinder>
+```
+
+Le cylindre est couché (`rotation="0 0 90"`, il s'allonge alors le long de l'axe x) pour traverser le couloir : sa `height` doit donc correspondre à la largeur du couloir (2,6 m ici). La couleur `#dff1ff` s’affiche partout pareil : le tube est « allumé ».
+
+**Les deux limites de `flat` :**
+
+1. il **n’éclaire pas** les murs ou le sol ;
+2. il est **tout de même** estompé par le brouillard (à 10 m, il paraît pâle).
+
+**Solution :** associer une vraie lumière (`point` ou `spot`, voir 4.1) placée près du tube.
+
+### Comparaison guidée
+
+**Expérience.** Placez côte à côte deux sphères de même couleur dans le couloir :
+
+```html
+<a-sphere
+  position="-0.5 1.2 -1"
+  radius="0.2"
+  material="shader: standard; color: #dff1ff"
+></a-sphere>
+<a-sphere
+  position="0.5 1.2 -1"
+  radius="0.2"
+  material="shader: flat; color: #dff1ff"
+></a-sphere>
+```
+
+Mettez **toutes** les lumières de la scène à `intensity: 0` (y compris l'ambiante) : la sphère `standard` devient noire, la `flat` reste claire. Rallumez : la `standard` retrouve du volume (ombrage), la `flat` reste un disque plat.
+
+**Alternative.** Un matériau `standard` avec `emissive: #dff1ff; emissiveIntensity: 1` brille aussi, tout en gardant son ombrage.
+
+### Exercice 3 : éclairer la scène
+
+1. Ajoutez une lumière **ambiante** faible et colorée pour l'ambiance Burton.
+2. Ajoutez un sol `standard` sombre avec `roughness` faible, et une lumière **ponctuelle** (avec `distance` et `decay`) qui fait briller le sol.
+3. Ajoutez un tube néon (`flat`) et un `spot` dirigé vers le sol à côté de lui.
+4. Comparez avec et sans `decay`, puis avec et sans brouillard.
+
+**Critères de réussite :** aucune zone totalement noire, un reflet visible sur le sol, le néon paraît allumé, et aucune ombre activée (budget casque).
+
+---
+
+# 5. : Importer un modèle 3D
+
+**Objectif.** Afficher un modèle 3D téléchargé.
+
+## 5.1 Le format glTF / GLB
+
+**glTF** est le format 3D standard du web, surnommé « le JPEG de la 3D ».
+
+| Extension | Contenu                                                              | À utiliser                                          |
+| --------- | -------------------------------------------------------------------- | --------------------------------------------------- |
+| `.gltf`   | un fichier texte (JSON) plus des fichiers séparés (`.bin`, textures) | rarement, à cause des fichiers multiples            |
+| `.glb`    | tout dans **un seul** fichier binaire                                | **oui** : un fichier à copier, un fichier à charger |
+
+Un fichier glTF contient : des maillages (_meshes_), des matériaux PBR (couleur, rugosité, métal, textures), une hiérarchie de nœuds nommés, parfois des animations.
+
+## 5.2 Choisir un modèle sur Poly Pizza
+
+[Poly Pizza](https://poly.pizza) propose des modèles **low-poly** (peu de triangles), parfaits pour un casque autonome.
+
+Critères de choix :
+
+| Critère    | Valeur conseillée                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| Sujet      | casier, réfrigérateur, ascenseur, armoire : un objet avec une **porte**                  |
+| Poids      | moins de 1 Mo si possible                                                                |
+| Complexité | quelques milliers de triangles                                                           |
+| Licence    | CC0 ou CC-BY ; **notez l’auteur** et créez un fichier `CREDITS.md` si la licence l’exige |
+| Porte      | idéalement un nœud distinct (voir 6.6)                                                   |
+
+Téléchargez au format **GLB** et rangez le fichier dans `public/models/casier.glb`.
+
+**Inspecter le fichier avant de coder.** Un visualiseur glTF en ligne (par exemple celui de Don McCurdy) affiche l’arbre des nœuds, les matériaux et les dimensions. Vous y verrez comment le modèle est découpé.
+
+## 5.3 Précharger avec `<a-assets>`
+
+```html
+<a-scene>
+  <a-assets timeout="10000">
+    <a-asset-item id="casier-glb" src="models/casier.glb"></a-asset-item>
+  </a-assets>
+  ...
+</a-scene>
+```
+
+Le fonctionnement :
+
+1. A-Frame **attend** que tous les éléments de `<a-assets>` soient chargés avant de démarrer la scène : le visiteur n’assiste pas à une apparition tardive des objets ;
+2. `timeout="10000"` laisse 10 secondes ; par défaut, c’est 3 secondes, ce qui est court pour un modèle lourd ;
+3. chaque `<a-asset-item>` reçoit un `id` : on le désigne ensuite par `#id`.
+
+> `<a-assets>` doit être **le premier enfant** de `<a-scene>` (avant les entités qui s’en servent).
+
+## 5.4 Afficher le modèle
+
+```html
+<a-entity id="locker" position="0 0 -9">
+  <a-gltf-model src="#casier-glb"></a-gltf-model>
+</a-entity>
+```
+
+Le modèle n’a pas votre échelle : les créateurs travaillent chacun avec leur unité. Vérifiez :
+
+- ouvrez l’Inspecteur (Ctrl + Alt + I) et ajustez `scale` jusqu’à obtenir une hauteur d’environ 2,2 m ;
+- ou mesurez dans la console du navigateur :
+
+```js
+const m = document.querySelector("a-gltf-model").getObject3D("mesh");
+new AFRAME.THREE.Box3().setFromObject(m).getSize(new AFRAME.THREE.Vector3());
+```
+
+Le résultat donne la largeur, la hauteur et la profondeur en mètres.
+
+Orientez le modèle pour que **la porte regarde vers +z** (vers le visiteur) : `rotation="0 180 0"` si elle regarde dans l’autre sens.
+
+Deux événements utiles sur l’entité du modèle :
+
+| Événement      | Quand                                                  |
+| -------------- | ------------------------------------------------------ |
+| `model-loaded` | le modèle est prêt à l’affichage                       |
+| `model-error`  | échec du chargement (mauvais chemin, fichier corrompu) |
+
+---
+
+# 6. Animation
+
+A-Frame propose un système d'animation assez complet allant des transitions de composants jusqu'à la simulation physique. Le composant `animation` permet d'animer n'importe quelle propriété d'une entité.
+
+Exemple de rotation continue :
+
+```html
+<a-box
+  position="0 1 -3"
+  animation="property: rotation; to: 0 360 0; loop: true; dur: 3000"
+></a-box>
+```
+
+Exemple d'animation au survol :
+
+```html
+<a-box
+  position="0 1 -3"
+  animation__mouseenter="property: scale; to: 1.2 1.2 1.2; startEvents: mouseenter"
+  animation__mouseleave="property: scale; to: 1 1 1; startEvents: mouseleave"
+></a-box>
+```
+
+**Paramètres principaux** :
+
+| Paramètre     | Description                                                 |
+| ------------- | ----------------------------------------------------------- |
+| `property`    | Propriété à animer (position, rotation, scale, color, etc.) |
+| `to`          | Valeur finale                                               |
+| `from`        | Valeur initiale (optionnel)                                 |
+| `dur`         | Durée en millisecondes                                      |
+| `loop`        | true/false ou nombre de répétitions                         |
+| `easing`      | Fonction d'easing (linear, easeInOutQuad, etc.)             |
+| `startEvents` | Événements déclencheurs                                     |
+
+> [Documentation animation](https://aframe.io/docs/1.8.0/components/animation.html)
+
+# 7. Le son spatialisé
+
+**Objectif.** Donner une présence physique au lieu (ronronnement d’un néon ou d’un réfrigérateur au loin, grincement d’une porte) et guider le visiteur dans le brouillard grâce à l’audio 3D.
+
+Dans l’œuvre de Carl Burton, le son joue un rôle d’orientation : dans un espace plongé dans la brume, **l’oreille perçoit le lieu avant l’œil**. En réalité virtuelle, le moteur audio d’A-Frame simule la perception humaine (rendu binaural HRTF) : si une source sonore est devant vous et que vous tournez la tête à gauche, le son bascule automatiquement dans l’oreille droite.
+
+## 7.1. Audio 3D (`positional`) et ambiance globale
+
+Le composant `sound` permet d’attacher une source sonore à n’importe quelle entité de la scène. Deux modes existent selon le rôle du son :
+
+| Mode                    | Réglage                           | Image mentale                                                                                                | Usage dans le projet                                                               |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| **Son spatialisé (3D)** | `positional: true` _(par défaut)_ | Un haut-parleur posé sur l’objet dans la pièce : le volume baisse quand on s’éloigne et tourne avec la tête. | Compresseur du frigo, grésillement d’un néon, ouverture d’une porte, goutte d’eau. |
+| **Son ambiant (2D)**    | `positional: false`               | Un casque audio diffusant une musique de fond uniforme partout dans l’espace.                                | Nappe musicale qui envahit la scène lors de la mutation.                           |
+
+## 7.2. Précharger et placer un son
+
+Comme pour les modèles `.glb` (chapitre 5.3), les fichiers audio (`.mp3`, `.ogg` ou `.wav`) se rangent dans le dossier `public/sounds/` et se préchargent dans `<a-assets>` avec la balise HTML `<audio>`.
+
+```
+<a-scene>
+  <a-assets timeout="10000">
+    <audio id="son-frigo" src="sounds/frigo.mp3" preload="auto"></audio>
+    <audio id="son-porte" src="sounds/porte.mp3" preload="auto"></audio>
+    <audio id="son-nappe" src="sounds/mutation.mp3" preload="auto"></audio>
+  </a-assets>
+
+  <!-- Source sonore 3D attachée à la position du casier/frigo -->
+  <a-entity
+    position="0 1.1 -9"
+    sound="src: #son-frigo; autoplay: true; loop: true; volume: 1.5; refDistance: 1.5; rolloffFactor: 1.5"
+  ></a-entity>
+</a-scene>
+
+```
+
+> **Piège.** Avec Vite, le dossier `public/` correspond à la racine du site web. Écrivez `src="sounds/frigo.mp3"` et **jamais** `src="public/sounds/frigo.mp3"`, sinon le fichier sera introuvable lors de la publication sur GitHub Pages.
+
+### Réglages principaux du composant `sound`
+
+| Propriété       | Défaut  | Description                                                                                     |
+| --------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `src`           | —       | Identifiant de la balise `<audio>` (`#mon-son`) ou chemin direct du fichier.                    |
+| `autoplay`      | `false` | Démarre la lecture dès le chargement de la scène (soumis au blocage des navigateurs, voir 7.5). |
+| `loop`          | `false` | Joue le son en boucle infinie (indispensable pour un bourdonnement électrique ou une ambiance). |
+| `volume`        | `1`     | Puissance sonore de base (peut dépasser `1` pour amplifier un fichier faible).                  |
+| `positional`    | `true`  | Active (`true`) ou désactive (`false`) la spatialisation 3D.                                    |
+| `refDistance`   | `1`     | Distance en mètres autour de l’objet où le son est entendu à 100 % de son volume.               |
+| `rolloffFactor` | `1`     | Vitesse à laquelle le volume diminue quand le visiteur s’éloigne.                               |
+| `on`            | —       | Nom de l’événement qui déclenche la lecture du son (ex. : `click` ou `ouvrir`).                 |
+
+## 7.3. Régler la portée dans le brouillard (`refDistance` et `rolloffFactor`)
+
+Lorsque `positional: true` est actif, deux paramètres permettent de sculpter l’espace sonore comme on règle la portée d’une lumière :
+
+- **Pour un point d’appel au fond du couloir** (ex. : le bourdonnement du frigo à 9 mètres) : utilisez `refDistance: 1.5` et `rolloffFactor: 1.2`. Le visiteur l’entend faiblement dès son arrivée, ce qui l’incite à avancer dans la brume.
+
+- **Pour un détail très localisé** (ex. : le grésillement d’un néon au plafond) : utilisez `refDistance: 0.6` et `rolloffFactor: 3`. Le son n’apparaît que lorsque le visiteur passe juste sous le tube, puis s’efface derrière lui.
+
+```
+<!-- Néon au plafond : son très localisé au passage du visiteur -->
+<a-cylinder
+  position="0 3.05 -3"
+  rotation="0 0 90"
+  radius="0.035"
+  height="2.6"
+  material="shader: flat; color: #dff1ff"
+  sound="src: #son-neon; autoplay: true; loop: true; volume: 0.8; refDistance: 0.6; rolloffFactor: 3"
+></a-cylinder>
+
+```
+
+## 7.4. Déclencher un son lors de la mutation (`on`)
+
+Tout comme le paramètre `startEvents` du composant `animation` (chapitre 6), la propriété `on` permet de lancer un son au moment précis où un événement est émis sur l’entité (par exemple lors du clic ou du regard maintenu sur la porte).
+
+```
+<!-- Son mécanique 3D joué une seule fois à l'ouverture de la porte -->
+<a-entity
+  id="porte-frigo"
+  position="0 1.1 -9"
+  sound="src: #son-porte; on: ouvrir; positional: true; volume: 1.5"
+></a-entity>
+
+<!-- Nappe musicale globale (2D) lancée en boucle au même instant -->
+<a-entity
+  id="ambiance-mutation"
+  sound="src: #son-nappe; on: ouvrir; positional: false; loop: true; volume: 0.6"
+></a-entity>
+
+```
+
+Lorsqu’un script appelle `porte.emit('ouvrir')`, le son de la porte démarre en 3D à l’emplacement du frigo tandis que la nappe musicale enveloppe progressivement le visiteur.
+
+## 7.5. Débloquer le son dans le navigateur (Écran d’entrée)
+
+> [!WARNING]
+> Par mesure de sécurité, tous les navigateurs modernes (ainsi que le navigateur du casque Meta Quest) **bloquent la lecture automatique du son (`autoplay: true`)** tant que l’utilisateur n’a pas effectué au moins un clic sur la page. Sans interaction initiale, la scène reste muette.
+
+La solution la plus propre consiste à placer un écran d’accueil minimaliste par-dessus la scène dans `index.html`. Au clic, il disparaît en fondu et réveille le moteur audio d’A-Frame.
+
+### 1. Dans `index.html` (juste avant `<a-scene>`)
+
+```
+<div id="ecran-entree">
+  <p>METTEZ UN CASQUE AUDIO</p>
+  <button id="btn-entrer">ENTRER DANS LE LIEU</button>
+</div>
+
+```
+
+### 2. Dans `src/style.css`
+
+```
+#ecran-entree {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0c0d10;
+  color: #dff1ff;
+  font-family: monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  transition: opacity 1s ease;
+}
+
+#btn-entrer {
+  background: transparent;
+  color: #dff1ff;
+  border: 1px solid #dff1ff;
+  padding: 0.8rem 1.6rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+```
+
+### 3. Dans `src/main.js`
+
+```
+window.addEventListener("DOMContentLoaded", () => {
+  const ecran = document.getElementById("ecran-entree");
+  const bouton = document.getElementById("btn-entrer");
+
+  bouton.addEventListener("click", () => {
+    // 1. Masquer l'écran d'accueil
+    ecran.style.opacity = "0";
+    setTimeout(() => ecran.remove(), 1000);
+
+    // 2. Réveiller le contexte audio et lancer les sons en autoplay
+    const scene = document.querySelector("a-scene");
+    if (scene.audioListener && scene.audioListener.context.state === "suspended") {
+      scene.audioListener.context.resume();
+    }
+
+    document.querySelectorAll("[sound]").forEach((el) => {
+      const comp = el.components.sound;
+      if (comp && comp.data.autoplay && !comp.isPlaying) {
+        comp.playSound();
+      }
+    });
+  });
+});
+
+```
+
+### Exercice 5 : Habiller le couloir de sons
+
+1. Téléchargez 3 fichiers courts (`.mp3` ou `.ogg`) sur [Freesound](https://freesound.org) (ou enregistrez-les vous-même) : un bourdonnement électrique, un bruit d’ouverture (porte/casier) et une nappe sonore calme. Placez-les dans `public/sounds/`.
+
+2. Ajoutez l’écran d’entrée pour débloquer l’audio au clic.
+
+3. Placez le bourdonnement en boucle (`positional: true`) sur l’objet au fond du couloir et ajustez `refDistance` et `rolloffFactor` pour qu’il s’intensifie à mesure que vous marchez vers lui.
+
+4. Reliez le bruit d’ouverture (`positional: true`) et la nappe calme (`positional: false`) à l’événement qui déclenche votre mutation.
+
+**Critères de réussite :** au casque audio, tourner la tête sur place déplace nettement le bourdonnement entre l’oreille gauche et l’oreille droite ; s’approcher augmente le volume ; le déclenchement de la mutation lance la bascule sonore sans coupure.
+
+> \[!NOTE\]
+> **Format des fichiers audio.** Privilégiez le format **`.mp3`** (universel) ou **`.ogg`** (très léger et idéal pour les boucles sans micro-blanc à la reprise). Évitez les fichiers `.wav` non compressés de plusieurs dizaines de mégaoctets qui ralentissent le chargement sur casque VR.
