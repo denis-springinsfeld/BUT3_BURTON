@@ -8,8 +8,30 @@
     <script type="module" src="src/main.js"></script>
   </head>
   <body>
+    <!-- Exercice 1 : la Scène de base -->
     <a-scene>
-      <a-box position="0 1.6 -3" color="#999"></a-box>
+      <!-- Remarque : par ddéfaut A-Frame crée 3 entités :
+       - 2 <a-light> entités de lumières : une lumière ambiante et une lumière directionnelle
+      - 1 <a-camera> entité de caméra qui est placée à 1,6 mètre du sol (hauteur des yeux).
+        -->
+      <!-- Boîtes  de 1 mètre de coté et placées à 4 mètres devant la caméra -->
+      <a-box
+        width="1"
+        height="1"
+        depth="1"
+        position="0 0.5 -4"
+        color="#62003A"
+      ></a-box>
+
+      <!-- Sol  rotated sur l'axe X de 90 degrés dans le-->
+      <a-plane
+        position="0 0 -4"
+        width="4"
+        height="4"
+        color="#62003A"
+        rotation="-90 0 0"
+        scale="10 10 1"
+      ></a-plane>
     </a-scene>
   </body>
 </html>
