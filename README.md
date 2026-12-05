@@ -711,16 +711,6 @@ Exemple de rotation continue :
 ></a-box>
 ```
 
-Exemple d'animation au survol :
-
-```html
-<a-box
-  position="0 1 -3"
-  animation__mouseenter="property: scale; to: 1.2 1.2 1.2; startEvents: mouseenter"
-  animation__mouseleave="property: scale; to: 1 1 1; startEvents: mouseleave"
-></a-box>
-```
-
 **Paramètres principaux** :
 
 | Paramètre     | Description                                                 |
@@ -734,6 +724,8 @@ Exemple d'animation au survol :
 | `startEvents` | Événements déclencheurs                                     |
 
 > [Documentation animation](https://aframe.io/docs/1.8.0/components/animation.html)
+
+### Exercice 6 : animer un objet
 
 # 7. Le son spatialisé
 
