@@ -12,6 +12,8 @@ three.js objets 3D, matériaux, lumières, caméra
 WebGL / WebXR rendu sur écran ou dans le casque, suivi de la tête
 ```
 
+[Documentation A-Frame 1.8.0](https://aframe.io/docs/1.8.0/introduction/)
+
 # 1. Le projet Vite + A-Frame
 
 ## 1.1 Initialisation du projet
@@ -185,7 +187,7 @@ Dans **A-Frame**, tout objet dans l'espace est une **Entité** (`<a-entity>` ou 
 | **Component** | un morceau de comportement ou d’apparence qu’on branche sur une entité | `position`, `geometry`, `material`, `light`, `animation` |
 | **System**    | la logique commune à tous les composants d’un même type                | le système qui gère l’audio ou le rendu                  |
 
-Une primitive est une entité avec des composants **déjà choisis** :
+Une **primitive** est une entité avec des **composants déjà choisis** :
 
 ```html
 <!-- Forme courte : la primitive -->
@@ -199,7 +201,7 @@ Une primitive est une entité avec des composants **déjà choisis** :
 ></a-entity>
 ```
 
-Que vous utilisiez la forme courte (`<a-box>`) ou la forme longue (`<a-entity>`), vous pouvez mélanger les deux et ajouter des composants supplémentaires comme `material="shader: flat; color: …"` sur une primitive.
+Vous pouvez ajouter des **composants supplémentaires** comme `material="shader: flat; color: …"` sur une primitive.
 
 ## 2.2 Le repère 3D
 
@@ -224,19 +226,39 @@ Que vous utilisiez la forme courte (`<a-box>`) ou la forme longue (`<a-entity>`)
 
 ## 2.3 Les primitives
 
+`A-Frame` propose un ensemble de **primitives** prédéfinies qui peuvent être utilisées pour créer des objets 3D de base. Ces primitives sont des éléments HTML personnalisés qui peuvent être ajoutés à la scène en tant qu'entités.
+
+```html
+<a-box></a-box>
+<a-sphere></a-sphere>
+<a-cylinder></a-cylinder>
+<a-plane></a-plane>
+<a-sky></a-sky>
+<a-camera></a-camera>
+...
+```
+
+### Primitives géométriques
+
+Les primitives géométriques sont des formes de base qui peuvent être utilisées pour créer des objets 3D simples. Elles sont définies par des attributs spécifiques qui permettent de contrôler leur apparence.
+
+Voici quelques exemples de primitives géométriques et leurs propriétés principales :
+
 | Primitive      | Propriétés principales                  | À savoir                                                                       |
 | -------------- | --------------------------------------- | ------------------------------------------------------------------------------ |
 | `<a-box>`      | `width` (x), `height` (y), `depth` (z)  | centrée sur sa position                                                        |
 | `<a-plane>`    | `width`, `height`                       | une seule face visible, orientée vers +z : un sol demande `rotation="-90 0 0"` |
 | `<a-cylinder>` | `radius`, `height`                      | centré en hauteur ; axe vertical par défaut                                    |
 | `<a-cone>`     | `radius-bottom`, `radius-top`, `height` | pointe vers le haut ; `rotation="180 0 0"` pour pointer vers le bas            |
-| `<a-sphere>`   | `radius`                                | utilisée plus tard                                                             |
+| `<a-sphere>`   | `radius`                                | centrée sur sa position                                                        |
 
 **Règle de placement.** La position est celle du **centre** de l’objet. Pour poser un pilier de 3,2 m de haut sur le sol, il faut `y = 1.6` (la moitié de la hauteur).
 
 ## 2.4 L’Inspecteur visuel 3D
 
-Appuyez sur **Ctrl + Alt + I** dans la page. L’Inspecteur s’ouvre (il se charge depuis Internet : il faut une connexion).
+> ![Note]
+> Sur Firefox ou Chrome, ouvrez votre scène dans le navigateur.
+> Appuyez sur **Ctrl + Alt + I** dans la page. L’Inspecteur s’ouvre (il se charge depuis Internet : il faut une connexion).
 
 | Zone   | Contenu                                                                                      |
 | ------ | -------------------------------------------------------------------------------------------- |
@@ -255,23 +277,30 @@ Gestes utiles :
 
 **Expérience.** Sélectionnez la boîte, appuyez sur W, déplacez-la avec les flèches colorées, puis comparez la valeur de `position` à droite avec votre HTML. Les trois nombres sont dans l’ordre x, y, z.
 
+[Documentation Instecteur A-Frame](https://aframe.io/docs/1.8.0/introduction/inspector.html)
+
 ### Exercice 1 : la Scène de base
 
 Remplacez le contenu de `<body>` dans `index.html` par :
 
 ```html
 <a-scene>
-  <!-- Sol : 40 m × 40 m, tourné de -90° autour de x pour que sa face visible regarde vers le haut -->
+  <!-- Cube de 1 m de côté posé sur le sol (y = 0.5, la moitié de sa hauteur) et éloigné de 4 mètres de la caméra -->
+  <a-box
+    width="1"
+    height="1"
+    depth="1"
+    position="0 0.5 -4"
+    color="#62003A"
+  ></a-box>
+  <!-- Sol : 60 m × 60 m, tourné de -90° autour de x pour que sa face visible regarde vers le haut -->
   <a-plane
-    position="0 0 -4"
-    width="40"
-    height="40"
+    position="0 0 -15"
     rotation="-90 0 0"
+    width="60"
+    height="60"
     color="#62003A"
   ></a-plane>
-
-  <!-- Cube de 1 m de côté posé sur le sol (y = 0.5, la moitié de sa hauteur) -->
-  <a-box position="0 0.5 -4" color="#62003A"></a-box>
 </a-scene>
 ```
 
@@ -279,13 +308,13 @@ Remplacez le contenu de `<body>` dans `index.html` par :
 
 `<a-box>` est une primitive qui crée un cube de 1 m de côté (valeurs par défaut). Son centre est à `y = 0.5` : il est donc posé sur le sol. Il se trouve à 4 mètres devant le visiteur (z négatif) et sa couleur est un violet foncé.
 
-`<a-plane>` crée le sol. Un plan est vertical par défaut : une **rotation** de -90° autour de l’axe x est nécessaire pour que sa face visible soit orientée vers le haut. Évitez d’utiliser `scale` pour l’agrandir : préférez `width` et `height`.
+`<a-plane>` crée le sol. Un plan est vertical par défaut : une **rotation** de -90° autour de l’axe x est nécessaire pour que sa face visible soit orientée vers le haut.
 
 > [!NOTE]
-> Par défaut, A-Frame crée 3 entités :
->
-> - 2 entités `<a-light>` : une lumière ambiante et une lumière directionnelle ;
-> - 1 entité `<a-camera>`, placée à 1,6 mètre du sol (hauteur des yeux).
+> Par défaut, A-Frame crée 3 primitives invisibles : une **caméra** et deux **lumières** (une ambiante et une directionnelle). La caméra est placée à 1,6 mètre du sol (hauteur des yeux) et regarde vers l’horizon (z négatif). Ouvrez l’Inspecteur pour vérifier la position de la caméra et des lumières.
+
+Testez la scène dans le navigateur, modifiez les valeurs de position et de rotation dans l’Inspecteur, copiez-les dans votre code et observez le résultat.
+Ajoutez d'autres cubes.
 
 ## 2.5 Transformations géométriques
 
@@ -397,12 +426,12 @@ L'ajout de **lumières** permet d'améliorer le réalisme d'une scène 3D. A-Fra
 ### Lumière ambiante
 
 ```html
-<a-light type="ambient" color="white" intensity="1"></a-light>
+<a-light type="ambient" color="#FFF" intensity="3.14"></a-light>
 ```
 
 ```html
 <!-- Autre manière de définir une lumière ambiante -->
-<a-entity light="type: ambient; color: white; intensity: 1"></a-entity>
+<a-entity light="type: ambient; color: #FFF; intensity: 3.14"></a-entity>
 ```
 
 La **lumière ambiante** éclaire uniformément tous les objets de la scène, sans direction ni ombre. Elle est utile pour éviter que certaines zones soient complètement noires. Sa `position` n'a aucun effet.
@@ -457,6 +486,10 @@ Deux réglages contrôlent son atténuation :
 La **lumière projecteur** s'apparente à une lumière ponctuelle mais n'émet qu'un cône de lumière dans une direction donnée. `position` place la lampe, `angle` règle l'ouverture du cône (en degrés) et `penumbra` (0 à 1) adoucit le bord du cône.
 
 **Direction.** Sans `target`, le spot éclaire selon son axe **-Z**. Avec `rotation="-90 0 0"` (règle de la main droite autour de x), cet axe pointe vers le bas : le spot éclaire le sol. Vous pouvez aussi viser un objet avec `target="#mon-objet"`.
+
+### Exercice 3 : ajouter des lumières
+
+Testez les quatre types de lumière dans votre scène. Commencez par une lumière ambiante, puis ajoutez une directionnelle, une ponctuelle et un spot. Ajustez les paramètres pour obtenir l'effet souhaité.
 
 ## 4.2. Ombres portées
 
@@ -539,7 +572,7 @@ Effet : une surface sombre dont les lumières font briller des taches allongées
 
 > **Limite à connaître.** Sans carte d’environnement, un métal ne reflète **que les lumières** de la scène, pas les murs. Vous obtenez donc des reflets de lampes, ce qui suffit pour un sol mouillé. Un vrai miroir d’environnement relève d’un autre TD.
 
-### Le tube néon
+### Le tube néon / effet de lumière
 
 ```html
 <a-cylinder
@@ -581,14 +614,23 @@ Mettez **toutes** les lumières de la scène à `intensity: 0` (y compris l'ambi
 
 **Alternative.** Un matériau `standard` avec `emissive: #dff1ff; emissiveIntensity: 1` brille aussi, tout en gardant son ombrage.
 
-### Exercice 3 : éclairer la scène
+**Comparaison**
+
+|                      | `flat`                                 | `emissive` + `standard`                 |
+| -------------------- | -------------------------------------- | --------------------------------------- |
+| Réagit à la lumière  | non                                    | oui                                     |
+| Relief / ombrage     | aucun (aplat)                          | oui                                     |
+| Brille dans le noir  | oui (toujours à pleine couleur)        | oui, selon `emissiveIntensity`          |
+| Contrôle de la lueur | non (soit la couleur, soit rien)       | oui (`emissiveIntensity`)               |
+| Coût                 | le plus léger                          | un peu plus lourd (calculs PBR)         |
+| Usage                | lampes, néons, écrans, style « aplat » | objet qui brille **et** garde du volume |
+
+> Avec `emissive`, pensez à définir aussi une `color` de base : sans elle, le matériau est blanc et la lueur ne se voit pas.
+
+### Exercice 4 : éclairer la scène et jouez avec les effets lumineux
 
 1. Ajoutez une lumière **ambiante** faible et colorée pour l'ambiance Burton.
-2. Ajoutez un sol `standard` sombre avec `roughness` faible, et une lumière **ponctuelle** (avec `distance` et `decay`) qui fait briller le sol.
-3. Ajoutez un tube néon (`flat`) et un `spot` dirigé vers le sol à côté de lui.
-4. Comparez avec et sans `decay`, puis avec et sans brouillard.
-
-**Critères de réussite :** aucune zone totalement noire, un reflet visible sur le sol, le néon paraît allumé, et aucune ombre activée (budget casque).
+2. Ajoutez des sphères ou des cubes avec un matériau `flat` pour voir l'effet de la lumière.
 
 ---
 
@@ -611,11 +653,11 @@ Un fichier glTF contient : des maillages (_meshes_), des matériaux PBR (couleur
 
 [Poly Pizza](https://poly.pizza) propose des modèles **low-poly** (peu de triangles), parfaits pour un casque autonome.
 
-                                                 |
-
 Téléchargez au format **GLB** et rangez le fichier dans `public/models/plant.glb`.
 
 **Inspecter le fichier avant de coder.** Un visualiseur glTF en ligne (par exemple celui de Don McCurdy) affiche l’arbre des nœuds, les matériaux et les dimensions. Vous y verrez comment le modèle est découpé.
+
+Avec Blender, vous pouvez aussi ouvrir le fichier `.glb` pour vérifier l’échelle et l’orientation. Le modèle peut être trop grand ou trop petit, ou mal orienté : vous pourrez le corriger dans Blender avant de l’exporter. Suprimez les matériaux et remplaçez-les par des matériaux simples pour notre exercice.
 
 ## 5.3 Précharger avec `<a-assets>`
 
@@ -639,7 +681,7 @@ Le fonctionnement :
 ## 5.4 Afficher le modèle
 
 ```html
-<a-entity id="locker" position="0 0 -9">
+<a-entity position="0 0 -9">
   <a-gltf-model src="#plant-glb"></a-gltf-model>
 </a-entity>
 ```
@@ -647,29 +689,18 @@ Le fonctionnement :
 Le modèle n’a pas votre échelle : les créateurs travaillent chacun avec leur unité. Vérifiez :
 
 - ouvrez l’Inspecteur (Ctrl + Alt + I) et ajustez `scale` jusqu’à obtenir une hauteur d’environ 2,2 m ;
-- ou mesurez dans la console du navigateur :
-
-```js
-const m = document.querySelector("a-gltf-model").getObject3D("mesh");
-new AFRAME.THREE.Box3().setFromObject(m).getSize(new AFRAME.THREE.Vector3());
-```
-
-Le résultat donne la largeur, la hauteur et la profondeur en mètres.
 
 Orientez le modèle pour que **la porte regarde vers +z** (vers le visiteur) : `rotation="0 180 0"` si elle regarde dans l’autre sens.
 
-Deux événements utiles sur l’entité du modèle :
+### Exercice 5 : importer un modèle 3D
 
-| Événement      | Quand                                                  |
-| -------------- | ------------------------------------------------------ |
-| `model-loaded` | le modèle est prêt à l’affichage                       |
-| `model-error`  | échec du chargement (mauvais chemin, fichier corrompu) |
+Importez un modèle 3D de votre choix dans la scène. Vérifiez l’échelle et l’orientation dans l’Inspecteur, puis ajustez les valeurs de `scale` et `rotation` pour qu’il s’intègre correctement dans votre environnement.
 
 ---
 
 # 6. Animation
 
-A-Frame propose un système d'animation assez complet allant des transitions de composants jusqu'à la simulation physique. Le composant `animation` permet d'animer n'importe quelle propriété d'une entité.
+**A-Frame** propose un système d'animation assez complet allant des transitions de composants jusqu'à la simulation physique. Le composant `animation` permet d'animer n'importe quelle propriété d'une entité.
 
 Exemple de rotation continue :
 
