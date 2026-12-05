@@ -1,37 +1,132 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Le couloir des casiers</title>
+    <title>C. Burton</title>
     <script type="module" src="src/main.js"></script>
+    <style>
+      :root {
+        --clr-txt: #191919;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: sans-serif;
+        font-size: 1.25rem;
+      }
+
+      body {
+        min-height: 100vh;
+        padding: 2rem;
+        color: var(--clr-txt);
+        background:
+          linear-gradient(#eceff4, #eceff4 6px, transparent 6px, transparent),
+          fixed linear-gradient(transparent, #fff 70%),
+          fixed
+            repeating-linear-gradient(
+              #efefef,
+              #efefef 1px,
+              transparent 1px,
+              transparent 40px
+            ),
+          fixed
+            repeating-linear-gradient(
+              to right,
+              #efefef,
+              #efefef 1px,
+              transparent 1px,
+              transparent 40px
+            )
+            #fff;
+      }
+
+      a {
+        text-decoration: none;
+        color: currentColor;
+      }
+
+      h1 {
+        margin-bottom: 3rem;
+        text-align: center;
+      }
+
+      ul {
+        list-style: none;
+      }
+      nav {
+        max-width: 90vw;
+        margin: 0 auto;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+
+        gap: 1rem;
+      }
+
+      .cards li {
+        counter-increment: card;
+        position: relative;
+      }
+
+      .card {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        aspect-ratio: 3/2;
+        padding: 1rem;
+
+        background: #fefefe;
+
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        border-radius: 0.5rem;
+        text-align: center;
+      }
+
+      .card li::after {
+        content: counter(card);
+        position: absolute;
+
+        bottom: 0;
+        right: 0;
+        color: #e4e4e4c3;
+        font-size: 5rem;
+        font-weight: bold;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+      }
+
+      .card:hover {
+        transform: scale(1.05);
+        transition: transform 0.3s;
+      }
+    </style>
   </head>
   <body>
-    <!-- Exercice 1 : la Scène de base -->
-    <a-scene>
-      <!-- Remarque : par ddéfaut A-Frame crée 3 entités :
-       - 2 <a-light> entités de lumières : une lumière ambiante et une lumière directionnelle
-      - 1 <a-camera> entité de caméra qui est placée à 1,6 mètre du sol (hauteur des yeux).
-        -->
-      <!-- Boîtes  de 1 mètre de coté et placées à 4 mètres devant la caméra -->
-      <a-box
-        width="1"
-        height="1"
-        depth="1"
-        position="0 0.5 -4"
-        color="#62003A"
-      ></a-box>
-
-      <!-- Sol  rotated sur l'axe X de 90 degrés dans le-->
-      <a-plane
-        position="0 0 -4"
-        width="4"
-        height="4"
-        color="#62003A"
-        rotation="-90 0 0"
-        scale="10 10 1"
-      ></a-plane>
-    </a-scene>
+    <div>
+      <h1>A-Frame VR World Carl BURTON like</h1>
+      <div class="container">
+        <nav class="nav">
+          <ul class="cards">
+            <li>
+              <a class="card" href="index1.html">Exemple 1</a>
+            </li>
+            <li>
+              <a class="card" href="index2.html">Exemple 2</a>
+            </li>
+            <li>
+              <a class="card" href="index3.html">Exemple 3</a>
+            </li>
+            <li>
+              <a class="card" href="index4.html">Exemple 4</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
   </body>
 </html>

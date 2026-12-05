@@ -2,7 +2,7 @@
 
 **A-Frame** est une couche déclarative basée sur le HTML, construite au-dessus de **three.js**, un moteur 3D pour navigateur. **three.js** s’appuie sur **WebGL** pour afficher les images grâce à la carte graphique et sur **WebXR** pour communiquer avec le casque.
 
-```
+```text
 Votre HTML (&lt;a-scene&gt;, &lt;a-entity&gt;, attributs)
 │
 A-Frame gère les entités, les composants, les événements, le mode VR
@@ -25,7 +25,7 @@ npm install
 npm install aframe
 ```
 
-```bash
+```text
 ## Arborescence du projet Final
 td-burton/
 ├── .github/workflows/deploy.yml
@@ -124,7 +124,7 @@ import { defineConfig } from "vite";
 // https://identifiant.github.io/nom-du-depot/ : base doit donc valoir "/nom-du-depot/"
 // (avec les deux « / »). Une valeur incorrecte donne une page blanche en production.
 export default defineConfig({
-  base: "/<REPO_NAME>/" // remplacez <REPO_NAME> par le nom exact de votre dépôt
+  base: "/<REPO_NAME>/", // remplacez <REPO_NAME> par le nom exact de votre dépôt
 });
 ```
 
@@ -165,7 +165,7 @@ jobs:
 
 > **Sur GitHub** : Settings → Pages → Build and deployment → Source : GitHub Actions.
 
-Poussez (git push). Dans l’onglet Actions, le workflow tourne une minute environ ; l’adresse du site apparaît à la fin. Testez le site en production : https://<USERNAME>.github.io/<REPO_NAME>/
+Poussez (`git push`). Dans l’onglet Actions, le workflow tourne une minute environ ; l’adresse du site apparaît à la fin. Testez le site en production : `https://<USERNAME>.github.io/<REPO_NAME>/`
 
 ---
 
@@ -592,7 +592,7 @@ Mettez **toutes** les lumières de la scène à `intensity: 0` (y compris l'ambi
 
 ---
 
-# 5. : Importer un modèle 3D
+# 5. Importer un modèle 3D
 
 **Objectif.** Afficher un modèle 3D téléchargé.
 
@@ -611,17 +611,9 @@ Un fichier glTF contient : des maillages (_meshes_), des matériaux PBR (couleur
 
 [Poly Pizza](https://poly.pizza) propose des modèles **low-poly** (peu de triangles), parfaits pour un casque autonome.
 
-Critères de choix :
+                                                 |
 
-| Critère    | Valeur conseillée                                                                        |
-| ---------- | ---------------------------------------------------------------------------------------- |
-| Sujet      | casier, réfrigérateur, ascenseur, armoire : un objet avec une **porte**                  |
-| Poids      | moins de 1 Mo si possible                                                                |
-| Complexité | quelques milliers de triangles                                                           |
-| Licence    | CC0 ou CC-BY ; **notez l’auteur** et créez un fichier `CREDITS.md` si la licence l’exige |
-| Porte      | idéalement un nœud distinct (voir 6.6)                                                   |
-
-Téléchargez au format **GLB** et rangez le fichier dans `public/models/casier.glb`.
+Téléchargez au format **GLB** et rangez le fichier dans `public/models/plant.glb`.
 
 **Inspecter le fichier avant de coder.** Un visualiseur glTF en ligne (par exemple celui de Don McCurdy) affiche l’arbre des nœuds, les matériaux et les dimensions. Vous y verrez comment le modèle est découpé.
 
@@ -630,7 +622,7 @@ Téléchargez au format **GLB** et rangez le fichier dans `public/models/casier.
 ```html
 <a-scene>
   <a-assets timeout="10000">
-    <a-asset-item id="casier-glb" src="models/casier.glb"></a-asset-item>
+    <a-asset-item id="plant-glb" src="models/plant.glb"></a-asset-item>
   </a-assets>
   ...
 </a-scene>
@@ -648,7 +640,7 @@ Le fonctionnement :
 
 ```html
 <a-entity id="locker" position="0 0 -9">
-  <a-gltf-model src="#casier-glb"></a-gltf-model>
+  <a-gltf-model src="#plant-glb"></a-gltf-model>
 </a-entity>
 ```
 
